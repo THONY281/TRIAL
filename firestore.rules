@@ -1,0 +1,223 @@
+rules_version = '2';
+service cloud.firestore {
+  match /databases/{database}/documents {
+    // Global safety net: default deny
+    match /{document=**} {
+      allow read, write: if false;
+    }
+
+    function isSignedIn() {
+      return request.auth != null;
+    }
+
+    function isVerified() {
+      return isSignedIn() && request.auth.token.email_verified == true;
+    }
+
+    function isOwner(userId) {
+      return isSignedIn() && request.auth.uid == userId;
+    }
+
+    function isVerifiedOwner(userId) {
+      return isVerified() && request.auth.uid == userId;
+    }
+
+    function isValidId(id) {
+      return id is string && id.size() >= 1 && id.size() <= 128 && id.matches('^[a-zA-Z0-9_\\-]+$');
+    }
+
+    function incoming() {
+      return request.resource.data;
+    }
+
+    function existing() {
+      return resource.data;
+    }
+
+    function isStrMax(val, maxLen) {
+      return val is string && val.size() <= maxLen;
+    }
+
+    function isStrRange(val, minLen, maxLen) {
+      return val is string && val.size() >= minLen && val.size() <= maxLen;
+    }
+
+    function isValidProfile(data, userId) {
+      return data.keys().hasAll(['ownerId', 'appName', 'ownerName', 'updatedAt'])
+        && data.keys().hasOnly([
+          'ownerId', 'appName', 'appSubtitle', 'ownerName', 'pesantrenName',
+          'city', 'motto', 'heroGreeting', 'heroDescription',
+          'heroImageUrl', 'heroLocalImageId', 'avatarUrl', 'avatarLocalImageId',
+          'updatedAt'
+        ])
+        && data.ownerId is string && data.ownerId == userId && data.ownerId == request.auth.uid
+        && isStrRange(data.appName, 1, 60)
+        && (!('appSubtitle' in data) || isStrMax(data.appSubtitle, 120))
+        && isStrRange(data.ownerName, 1, 80)
+        && (!('pesantrenName' in data) || isStrMax(data.pesantrenName, 100))
+        && (!('city' in data) || isStrMax(data.city, 80))
+        && (!('motto' in data) || isStrMax(data.motto, 240))
+        && (!('heroGreeting' in data) || isStrMax(data.heroGreeting, 120))
+        && (!('heroDescription' in data) || isStrMax(data.heroDescription, 400))
+        && (!('heroImageUrl' in data) || isStrMax(data.heroImageUrl, 500))
+        && (!('heroLocalImageId' in data) || isStrMax(data.heroLocalImageId, 80))
+        && (!('avatarUrl' in data) || isStrMax(data.avatarUrl, 500))
+        && (!('avatarLocalImageId' in data) || isStrMax(data.avatarLocalImageId, 80))
+        && data.updatedAt == request.time;
+    }
+
+    function isValidNote(data, userId) {
+      return data.keys().hasAll(['ownerId', 'title', 'category', 'dateLabel', 'pinned', 'createdAt', 'updatedAt'])
+        && data.keys().hasOnly([
+          'ownerId', 'title', 'category', 'arabicText', 'body', 'dateLabel',
+          'pinned', 'coverUrl', 'coverLocalImageId', 'createdAt', 'updatedAt'
+        ])
+        && data.ownerId is string && data.ownerId == userId && data.ownerId == request.auth.uid
+        && isStrRange(data.title, 1, 160)
+        && data.category in ['kajian', 'catatan', 'hikmah', 'puisi', 'jurnal']
+        && (!('arabicText' in data) || isStrMax(data.arabicText, 600))
+        && (!('body' in data) || isStrMax(data.body, 12000))
+        && isStrRange(data.dateLabel, 1, 40)
+        && data.pinned is bool
+        && (!('coverUrl' in data) || isStrMax(data.coverUrl, 500))
+        && (!('coverLocalImageId' in data) || isStrMax(data.coverLocalImageId, 80))
+        && data.createdAt is timestamp
+        && data.updatedAt == request.time;
+    }
+
+    function isValidPhoto(data, userId) {
+      return data.keys().hasAll(['ownerId', 'title', 'album', 'dateLabel', 'createdAt', 'updatedAt'])
+        && data.keys().hasOnly([
+          'ownerId', 'title', 'album', 'caption', 'location', 'dateLabel',
+          'imageUrl', 'localImageId', 'createdAt', 'updatedAt'
+        ])
+        && data.ownerId is string && data.ownerId == userId && data.ownerId == request.auth.uid
+        && isStrRange(data.title, 1, 120)
+        && data.album in ['kegiatan', 'masjid', 'kajian', 'sahabat', 'kenangan']
+        && (!('caption' in data) || isStrMax(data.caption, 1000))
+        && (!('location' in data) || isStrMax(data.location, 100))
+        && isStrRange(data.dateLabel, 1, 40)
+        && (!('imageUrl' in data) || isStrMax(data.imageUrl, 500))
+        && (!('localImageId' in data) || isStrMax(data.localImageId, 80))
+        && data.createdAt is timestamp
+        && data.updatedAt == request.time;
+    }
+
+    function isValidSchedule(data, userId) {
+      return data.keys().hasAll(['ownerId', 'time', 'title', 'category', 'completed', 'createdAt', 'updatedAt'])
+        && data.keys().hasOnly([
+          'ownerId', 'time', 'title', 'location', 'category', 'notes',
+          'completed', 'createdAt', 'updatedAt'
+        ])
+        && data.ownerId is string && data.ownerId == userId && data.ownerId == request.auth.uid
+        && data.time is string && data.time.size() == 5 && data.time.matches('^\\d{2}:\\d{2}$')
+        && isStrRange(data.title, 1, 120)
+        && (!('location' in data) || isStrMax(data.location, 100))
+        && data.category in ['ibadah', 'ngaji', 'belajar', 'kegiatan', 'istirahat']
+        && (!('notes' in data) || isStrMax(data.notes, 400))
+        && data.completed is bool
+        && data.createdAt is timestamp
+        && data.updatedAt == request.time;
+    }
+
+    function isValidQuote(data, userId) {
+      return data.keys().hasAll(['ownerId', 'translation', 'isActive', 'createdAt', 'updatedAt'])
+        && data.keys().hasOnly([
+          'ownerId', 'arabic', 'translation', 'source', 'isActive', 'createdAt', 'updatedAt'
+        ])
+        && data.ownerId is string && data.ownerId == userId && data.ownerId == request.auth.uid
+        && (!('arabic' in data) || isStrMax(data.arabic, 500))
+        && isStrRange(data.translation, 1, 500)
+        && (!('source' in data) || isStrMax(data.source, 120))
+        && data.isActive is bool
+        && data.createdAt is timestamp
+        && data.updatedAt == request.time;
+    }
+
+    match /users/{userId}/profile/{docId} {
+      allow get: if isValidId(userId) && isValidId(docId) && isOwner(userId);
+      allow list: if isOwner(userId) && resource.data.ownerId == request.auth.uid;
+      allow create: if isValidId(userId) && docId == 'main' && isVerifiedOwner(userId)
+        && isValidProfile(incoming(), userId);
+      allow update: if isValidId(userId) && docId == 'main' && isVerifiedOwner(userId)
+        && isValidProfile(incoming(), userId)
+        && incoming().ownerId == existing().ownerId
+        && incoming().diff(existing()).affectedKeys().hasOnly([
+          'appName', 'appSubtitle', 'ownerName', 'pesantrenName',
+          'city', 'motto', 'heroGreeting', 'heroDescription',
+          'heroImageUrl', 'heroLocalImageId', 'avatarUrl', 'avatarLocalImageId',
+          'updatedAt'
+        ]);
+      allow delete: if isValidId(userId) && docId == 'main' && isVerifiedOwner(userId);
+    }
+
+    match /users/{userId}/notes/{noteId} {
+      allow get: if isValidId(userId) && isValidId(noteId) && isOwner(userId);
+      allow list: if isOwner(userId) && resource.data.ownerId == request.auth.uid;
+      allow create: if isValidId(userId) && isValidId(noteId) && isVerifiedOwner(userId)
+        && isValidNote(incoming(), userId)
+        && incoming().createdAt == request.time;
+      allow update: if isValidId(userId) && isValidId(noteId) && isVerifiedOwner(userId)
+        && isValidNote(incoming(), userId)
+        && incoming().ownerId == existing().ownerId
+        && incoming().createdAt == existing().createdAt
+        && incoming().diff(existing()).affectedKeys().hasOnly([
+          'title', 'category', 'arabicText', 'body', 'dateLabel',
+          'pinned', 'coverUrl', 'coverLocalImageId', 'updatedAt'
+        ]);
+      allow delete: if isValidId(userId) && isValidId(noteId) && isVerifiedOwner(userId);
+    }
+
+    match /users/{userId}/gallery/{photoId} {
+      allow get: if isValidId(userId) && isValidId(photoId) && isOwner(userId);
+      allow list: if isOwner(userId) && resource.data.ownerId == request.auth.uid;
+      allow create: if isValidId(userId) && isValidId(photoId) && isVerifiedOwner(userId)
+        && isValidPhoto(incoming(), userId)
+        && incoming().createdAt == request.time;
+      allow update: if isValidId(userId) && isValidId(photoId) && isVerifiedOwner(userId)
+        && isValidPhoto(incoming(), userId)
+        && incoming().ownerId == existing().ownerId
+        && incoming().createdAt == existing().createdAt
+        && incoming().diff(existing()).affectedKeys().hasOnly([
+          'title', 'album', 'caption', 'location', 'dateLabel',
+          'imageUrl', 'localImageId', 'updatedAt'
+        ]);
+      allow delete: if isValidId(userId) && isValidId(photoId) && isVerifiedOwner(userId);
+    }
+
+    match /users/{userId}/schedules/{scheduleId} {
+      allow get: if isValidId(userId) && isValidId(scheduleId) && isOwner(userId);
+      allow list: if isOwner(userId) && resource.data.ownerId == request.auth.uid;
+      allow create: if isValidId(userId) && isValidId(scheduleId) && isVerifiedOwner(userId)
+        && isValidSchedule(incoming(), userId)
+        && incoming().createdAt == request.time;
+      allow update: if isValidId(userId) && isValidId(scheduleId) && isVerifiedOwner(userId)
+        && isValidSchedule(incoming(), userId)
+        && incoming().ownerId == existing().ownerId
+        && incoming().createdAt == existing().createdAt
+        && (
+          incoming().diff(existing()).affectedKeys().hasOnly(['completed', 'updatedAt'])
+          || incoming().diff(existing()).affectedKeys().hasOnly([
+            'time', 'title', 'location', 'category', 'notes', 'completed', 'updatedAt'
+          ])
+        );
+      allow delete: if isValidId(userId) && isValidId(scheduleId) && isVerifiedOwner(userId);
+    }
+
+    match /users/{userId}/quotes/{quoteId} {
+      allow get: if isValidId(userId) && isValidId(quoteId) && isOwner(userId);
+      allow list: if isOwner(userId) && resource.data.ownerId == request.auth.uid;
+      allow create: if isValidId(userId) && isValidId(quoteId) && isVerifiedOwner(userId)
+        && isValidQuote(incoming(), userId)
+        && incoming().createdAt == request.time;
+      allow update: if isValidId(userId) && isValidId(quoteId) && isVerifiedOwner(userId)
+        && isValidQuote(incoming(), userId)
+        && incoming().ownerId == existing().ownerId
+        && incoming().createdAt == existing().createdAt
+        && incoming().diff(existing()).affectedKeys().hasOnly([
+          'arabic', 'translation', 'source', 'isActive', 'updatedAt'
+        ]);
+      allow delete: if isValidId(userId) && isValidId(quoteId) && isVerifiedOwner(userId);
+    }
+  }
+}

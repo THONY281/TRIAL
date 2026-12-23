@@ -1,0 +1,317 @@
+{
+  "entities": {
+    "AppProfile": {
+      "title": "AppProfile",
+      "description": "Identitas aplikasi santri, teks sambutan beranda, dan preferensi tampilan milik pengguna.",
+      "type": "object",
+      "properties": {
+        "ownerId": {
+          "type": "string",
+          "description": "UID pemilik dokumen.",
+          "maxLength": 128,
+          "pattern": "^[a-zA-Z0-9_\\-]+$"
+        },
+        "appName": {
+          "type": "string",
+          "minLength": 1,
+          "maxLength": 60
+        },
+        "appSubtitle": {
+          "type": "string",
+          "maxLength": 120
+        },
+        "ownerName": {
+          "type": "string",
+          "minLength": 1,
+          "maxLength": 80
+        },
+        "pesantrenName": {
+          "type": "string",
+          "maxLength": 100
+        },
+        "city": {
+          "type": "string",
+          "maxLength": 80
+        },
+        "motto": {
+          "type": "string",
+          "maxLength": 240
+        },
+        "heroGreeting": {
+          "type": "string",
+          "maxLength": 120
+        },
+        "heroDescription": {
+          "type": "string",
+          "maxLength": 400
+        },
+        "heroImageUrl": {
+          "type": "string",
+          "maxLength": 500
+        },
+        "heroLocalImageId": {
+          "type": "string",
+          "maxLength": 80
+        },
+        "avatarUrl": {
+          "type": "string",
+          "maxLength": 500
+        },
+        "avatarLocalImageId": {
+          "type": "string",
+          "maxLength": 80
+        },
+        "updatedAt": {
+          "type": "string",
+          "format": "date-time"
+        }
+      },
+      "required": [
+        "ownerId",
+        "appName",
+        "ownerName",
+        "updatedAt"
+      ]
+    },
+    "SantriNote": {
+      "title": "SantriNote",
+      "description": "Tulisan, catatan kajian, puisi, hikmah, atau jurnal harian santri.",
+      "type": "object",
+      "properties": {
+        "ownerId": {
+          "type": "string",
+          "maxLength": 128,
+          "pattern": "^[a-zA-Z0-9_\\-]+$"
+        },
+        "title": {
+          "type": "string",
+          "minLength": 1,
+          "maxLength": 160
+        },
+        "category": {
+          "type": "string",
+          "enum": ["kajian", "catatan", "hikmah", "puisi", "jurnal"]
+        },
+        "arabicText": {
+          "type": "string",
+          "maxLength": 600
+        },
+        "body": {
+          "type": "string",
+          "maxLength": 12000
+        },
+        "dateLabel": {
+          "type": "string",
+          "minLength": 1,
+          "maxLength": 40
+        },
+        "pinned": {
+          "type": "boolean"
+        },
+        "coverUrl": {
+          "type": "string",
+          "maxLength": 500
+        },
+        "coverLocalImageId": {
+          "type": "string",
+          "maxLength": 80
+        },
+        "createdAt": {
+          "type": "string",
+          "format": "date-time"
+        },
+        "updatedAt": {
+          "type": "string",
+          "format": "date-time"
+        }
+      },
+      "required": [
+        "ownerId",
+        "title",
+        "category",
+        "dateLabel",
+        "pinned",
+        "createdAt",
+        "updatedAt"
+      ]
+    },
+    "GalleryPhoto": {
+      "title": "GalleryPhoto",
+      "description": "Metadata foto galeri dan cerita momen santri. File foto unggahan perangkat disimpan secara lokal di IndexedDB.",
+      "type": "object",
+      "properties": {
+        "ownerId": {
+          "type": "string",
+          "maxLength": 128,
+          "pattern": "^[a-zA-Z0-9_\\-]+$"
+        },
+        "title": {
+          "type": "string",
+          "minLength": 1,
+          "maxLength": 120
+        },
+        "album": {
+          "type": "string",
+          "enum": ["kegiatan", "masjid", "kajian", "sahabat", "kenangan"]
+        },
+        "caption": {
+          "type": "string",
+          "maxLength": 1000
+        },
+        "location": {
+          "type": "string",
+          "maxLength": 100
+        },
+        "dateLabel": {
+          "type": "string",
+          "minLength": 1,
+          "maxLength": 40
+        },
+        "imageUrl": {
+          "type": "string",
+          "maxLength": 500
+        },
+        "localImageId": {
+          "type": "string",
+          "maxLength": 80
+        },
+        "createdAt": {
+          "type": "string",
+          "format": "date-time"
+        },
+        "updatedAt": {
+          "type": "string",
+          "format": "date-time"
+        }
+      },
+      "required": [
+        "ownerId",
+        "title",
+        "album",
+        "dateLabel",
+        "createdAt",
+        "updatedAt"
+      ]
+    },
+    "DailySchedule": {
+      "title": "DailySchedule",
+      "description": "Jadwal kegiatan dan rutinitas harian santri.",
+      "type": "object",
+      "properties": {
+        "ownerId": {
+          "type": "string",
+          "maxLength": 128,
+          "pattern": "^[a-zA-Z0-9_\\-]+$"
+        },
+        "time": {
+          "type": "string",
+          "minLength": 5,
+          "maxLength": 5,
+          "pattern": "^\\d{2}:\\d{2}$"
+        },
+        "title": {
+          "type": "string",
+          "minLength": 1,
+          "maxLength": 120
+        },
+        "location": {
+          "type": "string",
+          "maxLength": 100
+        },
+        "category": {
+          "type": "string",
+          "enum": ["ibadah", "ngaji", "belajar", "kegiatan", "istirahat"]
+        },
+        "notes": {
+          "type": "string",
+          "maxLength": 400
+        },
+        "completed": {
+          "type": "boolean"
+        },
+        "createdAt": {
+          "type": "string",
+          "format": "date-time"
+        },
+        "updatedAt": {
+          "type": "string",
+          "format": "date-time"
+        }
+      },
+      "required": [
+        "ownerId",
+        "time",
+        "title",
+        "category",
+        "completed",
+        "createdAt",
+        "updatedAt"
+      ]
+    },
+    "DailyQuote": {
+      "title": "DailyQuote",
+      "description": "Kutipan hikmah, ayat, atau mutiara kata pilihan santri.",
+      "type": "object",
+      "properties": {
+        "ownerId": {
+          "type": "string",
+          "maxLength": 128,
+          "pattern": "^[a-zA-Z0-9_\\-]+$"
+        },
+        "arabic": {
+          "type": "string",
+          "maxLength": 500
+        },
+        "translation": {
+          "type": "string",
+          "minLength": 1,
+          "maxLength": 500
+        },
+        "source": {
+          "type": "string",
+          "maxLength": 120
+        },
+        "isActive": {
+          "type": "boolean"
+        },
+        "createdAt": {
+          "type": "string",
+          "format": "date-time"
+        },
+        "updatedAt": {
+          "type": "string",
+          "format": "date-time"
+        }
+      },
+      "required": [
+        "ownerId",
+        "translation",
+        "isActive",
+        "createdAt",
+        "updatedAt"
+      ]
+    }
+  },
+  "firestore": {
+    "/users/{userId}/profile/{docId}": {
+      "schema": { "$ref": "#/entities/AppProfile" },
+      "description": "Dokumen profil dan pengaturan utama aplikasi per pengguna."
+    },
+    "/users/{userId}/notes/{noteId}": {
+      "schema": { "$ref": "#/entities/SantriNote" },
+      "description": "Koleksi tulisan, catatan kajian, puisi, hikmah, dan jurnal per pengguna."
+    },
+    "/users/{userId}/gallery/{photoId}": {
+      "schema": { "$ref": "#/entities/GalleryPhoto" },
+      "description": "Koleksi metadata foto galeri per pengguna."
+    },
+    "/users/{userId}/schedules/{scheduleId}": {
+      "schema": { "$ref": "#/entities/DailySchedule" },
+      "description": "Koleksi jadwal dan rutinitas harian santri per pengguna."
+    },
+    "/users/{userId}/quotes/{quoteId}": {
+      "schema": { "$ref": "#/entities/DailyQuote" },
+      "description": "Koleksi kutipan hikmah dan mutiara kata per pengguna."
+    }
+  }
+}

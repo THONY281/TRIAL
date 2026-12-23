@@ -1,0 +1,6 @@
+{
+  "name": "Ruang Santri",
+  "description": "Aplikasi catatan, galeri foto, kutipan hikmah, dan jadwal harian santri yang seluruh isinya bebas Anda edit sendiri.",
+  "requestFramePermissions": [],
+  "majorCapabilities": ["MAJOR_CAPABILITY_SERVER_SIDE_GEMINI_API"]
+}
